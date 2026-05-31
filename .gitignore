@@ -1,0 +1,12 @@
+deploy/jetson/.env
+data/models/*
+data/datasets/*
+data/outputs/*
+!data/models/.gitkeep
+!data/datasets/.gitkeep
+!data/outputs/.gitkeep
+planet-topo-viewer/.server.pid
+planet-topo-viewer/server.err.log
+planet-topo-viewer/server.out.log
+planet-topo-viewer/__pycache__/
+__pycache__/

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Project Atlas | Planet Topography Viewer</title>
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="viewer-shell">
+      <div id="map" aria-label="3D planet topography viewer"></div>
+
+      <header class="mission-bar" aria-label="Viewer status">
+        <div class="brand-lockup">
+          <div class="brand-mark">A</div>
+          <div>
+            <h1>Project Atlas</h1>
+            <p>Open terrain globe</p>
+          </div>
+        </div>
+
+        <div class="status-strip" aria-label="Camera readouts">
+          <div>
+            <span>Center</span>
+            <strong id="center-readout">--</strong>
+          </div>
+          <div>
+            <span>Zoom</span>
+            <strong id="zoom-readout">--</strong>
+          </div>
+          <div>
+            <span>Pitch</span>
+            <strong id="pitch-readout">--</strong>
+          </div>
+          <div>
+            <span>Cursor</span>
+            <strong id="cursor-readout">--</strong>
+          </div>
+          <div>
+            <span>Surface</span>
+            <strong id="surface-readout">Relief</strong>
+          </div>
+        </div>
+      </header>
+
+      <aside class="control-panel" aria-label="Viewer controls">
+        <section class="panel-section">
+          <div class="section-kicker">Surface</div>
+          <div class="segmented-control" role="group" aria-label="Map rendering mode">
+            <button class="is-active" type="button" data-layer-mode="relief">Relief</button>
+            <button type="button" data-layer-mode="map">Map</button>
+            <button type="button" data-layer-mode="fastsat">Fast Sat</button>
+            <button type="button" data-layer-mode="satellite">Satellite</button>
+            <button type="button" data-layer-mode="lidar">3DEP</button>
+            <button type="button" data-layer-mode="night">Night</button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <label class="range-field" for="terrain-exaggeration">
+            <span>Terrain gain</span>
+            <strong id="terrain-value">1.4x</strong>
+          </label>
+          <input id="terrain-exaggeration" type="range" min="0" max="4" step="0.1" value="1.4" />
+        </section>
+
+        <section class="panel-section">
+          <div class="section-kicker">Sonar</div>
+          <label class="file-field" for="sonar-file-input">
+            <span>MBES CSV / XYZ / BAG / MB21 / GZ</span>
+            <input
+              id="sonar-file-input"
+              type="file"
+              accept=".csv,.xyz,.txt,.bag,.mb21,.gz,.csv.gz,.xyz.gz,.txt.gz,.bag.gz,.mb21.gz,text/csv,text/plain,application/gzip,application/x-gzip,application/octet-stream,application/x-hdf5"
+            />
+          </label>
+          <label class="field-stack" for="noaa-dataset-url">
+            <span>NOAA cruise URL</span>
+            <input id="noaa-dataset-url" type="url" placeholder="https://www.ngdc.noaa.gov/ships/..." />
+          </label>
+          <button class="panel-action" id="import-noaa-dataset-button" type="button">Import NOAA cruise</button>
+          <label class="range-field" for="sonar-depth-gain">
+            <span>Depth gain</span>
+            <strong id="sonar-depth-value">1.0x</strong>
+          </label>
+          <input id="sonar-depth-gain" type="range" min="0.1" max="8" step="0.1" value="1" />
+          <label class="switch-row is-disabled" for="bathymetry-shading-toggle">
+            <span>Bathymetric shading</span>
+            <input id="bathymetry-shading-toggle" type="checkbox" disabled />
+          </label>
+          <button class="panel-action" id="clear-sonar-button" type="button">Clear sonar</button>
+        </section>
+
+        <section class="panel-section">
+          <label class="field-row" for="satellite-date">
+            <span>Satellite date</span>
+            <input id="satellite-date" type="date" />
+          </label>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-kicker">Camera</div>
+          <div class="preset-grid">
+            <button type="button" data-preset="aotearoa">Aotearoa</button>
+          </div>
+        </section>
+
+      </aside>
+
+      <section class="sonar-panel" aria-label="Sonar survey data">
+        <div class="section-kicker">Sonar Dataset</div>
+        <strong class="sonar-title" id="sonar-dataset-name">No survey loaded</strong>
+        <div class="sonar-readout">
+          <div>
+            <span>Points</span>
+            <strong id="sonar-point-count">--</strong>
+          </div>
+          <div>
+            <span>Depth</span>
+            <strong id="sonar-depth-range">--</strong>
+          </div>
+          <div>
+            <span>Source</span>
+            <strong id="sonar-source-count">--</strong>
+          </div>
+          <div>
+            <span>Pings</span>
+            <strong id="sonar-ping-count">--</strong>
+          </div>
+          <div>
+            <span>CRS</span>
+            <strong id="sonar-crs">--</strong>
+          </div>
+        </div>
+        <label class="field-stack" for="saved-sonar-select">
+          <span>Saved surveys</span>
+          <select id="saved-sonar-select"></select>
+        </label>
+        <button class="panel-action" id="load-saved-sonar-button" type="button">Load saved</button>
+        <p class="sonar-status" id="sonar-status">Waiting for Cerulean CSV, geodetic XYZ, BAG grid, MB21 swath, or GZ archive.</p>
+      </section>
+
+      <div class="load-state" id="load-state" role="status">Loading open terrain...</div>
+    </main>
+
+    <script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
+    <script src="app.js?v=processed-bathy-grid-20260531a"></script>
+  </body>
+</html>
